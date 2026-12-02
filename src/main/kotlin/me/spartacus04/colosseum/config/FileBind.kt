@@ -54,18 +54,23 @@ open class FileBind(@Transient private val filePath: String, @Transient private 
      * Saves the class to the file.
      */
     fun save() {
-        val text = plugin.gson.toJson(this)
+        var text = plugin.gson.toJson(this)
 
         clazz.declaredFields.forEach { field ->
             field.isAccessible = true
 
             if(!field.isAnnotationPresent(ConfigField::class.java)) return@forEach
 
-            val serializedName = if(field.isAnnotationPresent(SerializedName::class.java)) field.getAnnotation(SerializedName::class.java).value else field.name
             val configField = field.getAnnotation(ConfigField::class.java)
+            val serializedName = field.getAnnotation(SerializedName::class.java)?.value ?: configField.name
 
-            if(!text.contains("\"${serializedName}\"")) return@forEach
-            text.replaceFirst("(?m)^\\s*\"$serializedName\"".toRegex(), "\n    // ${configField.description} (Default value: ${configField.defaultValue})\n    \"$serializedName\"")
+            val propertyPattern = Regex("(?m)^([ \\t]*)\"${Regex.escape(serializedName)}\"[ \\t]*:")
+            val match = propertyPattern.find(text) ?: return@forEach
+            val indentation = match.groupValues[1]
+            text = text.replaceRange(
+                match.range,
+                "$indentation// ${configField.description} (Default value: ${configField.defaultValue})\n$indentation\"$serializedName\":"
+            )
         }
 
         if(!plugin.dataFolder.exists()) plugin.dataFolder.mkdirs()
