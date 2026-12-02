@@ -20,7 +20,8 @@ import java.lang.reflect.Field
 import java.net.URI
 import java.util.logging.Logger
 
-abstract class ColosseumPlugin() : JavaPlugin() {
+@Suppress("DEPRECATION")
+abstract class ColosseumPlugin : JavaPlugin() {
     private val prefix = this.description.prefix ?: this.name
     private val isDebug = this.description.version.contains("dev")
 
@@ -110,17 +111,10 @@ abstract class ColosseumPlugin() : JavaPlugin() {
     }
 
     /**
-     * The singleton GSON instance for the plugin. Lazily built via [buildGson].
+     * The singleton GSON instance for the plugin. Lazily built. Uses [gsonBuilder]
      */
-    val gson : Gson by lazy { buildGson() }
-
-    /**
-     * Builds the Gson instance for this plugin.
-     * By default, it applies lenient parsing and pretty printing.
-     * Subclasses that need custom type adapters should override this with `super.buildGson { ... }`.
-     */
-    open fun buildGson(block: GsonBuilder.() -> Unit = {}) : Gson {
-        return GsonBuilder()
+    val gson : Gson by lazy { 
+        GsonBuilder()
             .setStrictness(Strictness.LENIENT)
             .setPrettyPrinting()
             .setFieldNamingStrategy { field ->
@@ -128,7 +122,12 @@ abstract class ColosseumPlugin() : JavaPlugin() {
 
                 configField?.name ?: field.name
             }
-            .apply(block)
+            .apply(gsonBuilder)
             .create()
     }
+    
+    /**
+     * Custom settings for building GSON
+     */
+    open val gsonBuilder : GsonBuilder.() -> Unit = {} 
 }

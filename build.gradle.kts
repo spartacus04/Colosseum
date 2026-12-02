@@ -29,7 +29,7 @@ repositories {
 
 dependencies {
     compileOnly("com.github.retrooper:packetevents-spigot:2.14.0")
-    compileOnly("dev.folia:folia-api:26.1.2.build.8-stable") {
+    compileOnly("dev.folia:folia-api:26.3.build.26-stable") {
         attributes {
             attribute(TargetJvmVersion.TARGET_JVM_VERSION_ATTRIBUTE, 25)
         }
@@ -38,6 +38,12 @@ dependencies {
     implementation("com.google.code.gson:gson:2.15.0")
     compileOnly("org.jetbrains.kotlin:kotlin-stdlib")
     compileOnly("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.11.0")
+}
+
+configurations.compileClasspath {
+    attributes {
+        attribute(TargetJvmVersion.TARGET_JVM_VERSION_ATTRIBUTE, 25)
+    }
 }
 
 group = "me.spartacus04.colosseum"
