@@ -29,7 +29,7 @@ repositories {
 
 dependencies {
     compileOnly("com.github.retrooper:packetevents-spigot:2.14.0")
-    compileOnly("dev.folia:folia-api:26.3.build.26-stable") {
+    compileOnly("dev.folia:folia-api:26.3.build.30-stable") {
         attributes {
             attribute(TargetJvmVersion.TARGET_JVM_VERSION_ATTRIBUTE, 25)
         }
