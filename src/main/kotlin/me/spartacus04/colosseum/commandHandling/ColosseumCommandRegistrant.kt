@@ -14,6 +14,7 @@ class ColosseumCommandRegistrant(private val plugin: ColosseumPlugin) {
      * A mutable list of command classes to be registered.
      */
     val commands: MutableList<Class<out ColosseumCommand>> = mutableListOf()
+    val subCommands: MutableList<Class<out ColosseumCommand>> = mutableListOf()
     val registeredCommands: MutableList<ColosseumCommand> = mutableListOf()
 
     private var mainCommandName: String? = null
@@ -55,9 +56,9 @@ class ColosseumCommandRegistrant(private val plugin: ColosseumPlugin) {
      * @param subCommands The list of sub-commands to register under the main command.
      * @return The ColosseumCommandRegistrant instance for method chaining.
      */
-    fun registerMainCommand(name: String, subCommands: List<ColosseumCommand>) = apply {
+    fun registerMainCommand(name: String, vararg subCommands: Class<out ColosseumCommand>) = apply {
         mainCommandName = name
-        registeredCommands.addAll(subCommands)
+        this.subCommands.addAll(subCommands)
     }
 
     /**
@@ -83,7 +84,18 @@ class ColosseumCommandRegistrant(private val plugin: ColosseumPlugin) {
         var registeredMain = 0
 
         if(mainCommandName != null) {
-            val baseCommand = ColosseumBaseCommand(plugin, mainCommandName!!, registeredCommands)
+            val subCommandInstances = subCommands.mapNotNull { subCommand ->
+                if(plugin.serverVersion.isVersionAnnotationCompatible(subCommand)) {
+                    val subCommandInst = subCommand.constructors.first { it.parameters.size == 1 }.newInstance(plugin) as ColosseumCommand
+                    registeredCommands.add(subCommandInst)
+                    subCommandInst
+                } else {
+                    plugin.colosseumLogger.debug("Could not register sub-command ${subCommand.simpleName} due to version incompatibility.")
+                    null
+                }
+            }
+            
+            val baseCommand = ColosseumBaseCommand(plugin, mainCommandName!!, listOf(registeredCommands, subCommandInstances).flatten())
 
             plugin.getCommand(baseCommand.commandData.name)!!.setExecutor(baseCommand)
             plugin.getCommand(baseCommand.commandData.name)!!.tabCompleter = baseCommand
