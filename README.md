@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="icon.webp" alt="Colosseum logo" width="128" height="128">
+</p>
+
 # Colosseum framework
 >A Kotlin first Spigot/Paper/Folia plugin framework
 
