@@ -238,6 +238,7 @@ abstract class ColosseumCommand(private val plugin: ColosseumPlugin) : CommandEx
             argument.getParamFormat(index >= commandData.arguments.size)
         }.joinToString(" ")
 
+        @Suppress("DEPRECATION")
         return "/${ChatColor.AQUA}${label}${ChatColor.RESET} $argsFormat".trimEnd()
     }
 
@@ -253,16 +254,57 @@ abstract class ColosseumCommand(private val plugin: ColosseumPlugin) : CommandEx
      * @return true if the command was handled, false otherwise.
      */
     override fun onCommand(sender: CommandSender, command: Command, label: String, args: Array<out String>): Boolean {
+        if(!checkPermissions(sender)) return true
+
+        return handleCommand(sender, label, args)
+    }
+
+    /**
+     * Checks whether the sender has all permissions required by this command.
+     *
+     * @param sender The sender of the command.
+     * @return true if the sender has all required permissions, false otherwise.
+     */
+    protected fun checkPermissions(sender: CommandSender): Boolean {
         val doesNotHaveAllPerms = !commandData.permissions.all { sender.hasPermission(it) }
 
         if(doesNotHaveAllPerms) {
             sender.trySendI18nError(plugin, "error-no-permission", "You do not have permission to use this command.")
-            return true
         }
 
-        try {
-            val parsed = parseCommands(args, sender)
+        return !doesNotHaveAllPerms
+    }
 
+    /**
+     * Handles command execution using the raw command arguments.
+     *
+     * @param sender The sender of the command.
+     * @param label The command label.
+     * @param args The raw command arguments.
+     * @return true if the command was handled, false otherwise.
+     */
+    protected fun handleCommand(sender: CommandSender, label: String, args: Array<out String>): Boolean {
+        val parsed = try {
+            parseCommands(args, sender)
+        } catch (exception: Exception) {
+            return handleCommandException(sender, label, exception)
+        }
+
+        return handleParsedCommand(sender, label, parsed)
+    }
+
+    /**
+     * Handles command execution using already parsed arguments.
+     *
+     * @param sender The sender of the command.
+     * @param label The command label.
+     * @param parsed The parsed command arguments.
+     * @return true if the command was handled, false otherwise.
+     */
+    protected fun handleParsedCommand(sender: CommandSender, label: String, parsed: Array<out Any>): Boolean {
+        val ctx = CommandContext(sender, parsed)
+        
+        try {
             if (execute(
                     CommandContext(sender, parsed)
                 ) == null
@@ -275,29 +317,32 @@ abstract class ColosseumCommand(private val plugin: ColosseumPlugin) : CommandEx
             }
 
             return true
-        } catch (exception: MalformedCommandException) {
-            sender.trySendI18nError(plugin, "error-malformed-command", exception.message!!,
+        } catch (exception: Exception) {
+            return handleCommandException(sender, label, exception)
+        }
+    }
+
+    private fun handleCommandException(sender: CommandSender, label: String, exception: Exception): Boolean {
+        when (exception) {
+            is MalformedCommandException -> sender.trySendI18nError(plugin, "error-malformed-command", exception.message!!,
                 "got" to exception.got.toString(),
                 "expected" to exception.expected.toString()
             )
-        } catch (exception: MalformedArgumentException) {
-            sender.trySendI18nError(plugin, "error-malformed-argument", exception.message!!,
+            is MalformedArgumentException -> sender.trySendI18nError(plugin, "error-malformed-argument", exception.message!!,
                 "expected" to exception.expected,
                 "at" to exception.at
             )
-        } catch (exception: InsufficientConsumesArgumentCompException) {
-            sender.trySendI18nError(plugin, "error-insufficient-consumes", exception.message!!,
+            is InsufficientConsumesArgumentCompException -> sender.trySendI18nError(plugin, "error-insufficient-consumes", exception.message!!,
                 "expected" to exception.expected.toString(),
                 "at" to exception.at,
                 "got" to exception.got.toString()
             )
-        } catch (exception: InvalidSenderException) {
-            sender.trySendI18nError(plugin, "error-invalid-sender-at", exception.message!!,
+            is InvalidSenderException -> sender.trySendI18nError(plugin, "error-invalid-sender-at", exception.message!!,
                 "sender" to exception.sender,
                 "at" to exception.at
             )
-        } catch (exception: IllegalCommandStateException) { // error-no-players, error-no-entities
-            sender.trySendI18nError(plugin, exception.key, exception.message!!)
+            is IllegalCommandStateException -> sender.trySendI18nError(plugin, exception.key, exception.message!!)
+            else -> throw exception
         }
 
         sender.sendMessage(getCommandFormat(label))

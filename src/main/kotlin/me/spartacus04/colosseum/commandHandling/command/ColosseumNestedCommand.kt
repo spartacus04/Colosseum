@@ -4,6 +4,7 @@ import me.spartacus04.colosseum.ColosseumPlugin
 import me.spartacus04.colosseum.commandHandling.argument.arguments.ArgumentString
 import me.spartacus04.colosseum.commandHandling.exceptions.MalformedArgumentException
 import me.spartacus04.colosseum.i18n.trySendI18nError
+import me.spartacus04.colosseum.logging.sendInfo
 import org.bukkit.command.Command
 import org.bukkit.command.CommandSender
 
@@ -62,20 +63,13 @@ abstract class ColosseumNestedCommand(val plugin: ColosseumPlugin, val name: Str
      * @param args The command arguments.
      */
     final override fun onCommand(sender: CommandSender, command: Command, label: String, args: Array<out String>): Boolean {
-        val doesNotHaveAllPerms = !commandData.permissions.all { sender.hasPermission(it) }
+        if(!checkPermissions(sender)) return true
 
-        if(doesNotHaveAllPerms) {
-            sender.trySendI18nError(plugin, "error-no-permission", "You do not have permission to use this command.")
-            return true
+        if(args.isEmpty()) {
+            return handleParsedCommand(sender, label, emptyArray())
         }
 
-        val subCommandName = args.getOrNull(0) ?: run {
-            sender.trySendI18nError(plugin, "error-malformed-argument", MalformedArgumentException(label, "sub command").message!!,
-                "expected" to "sub command",
-                "at" to label
-            )
-            return true
-        }
+        val subCommandName = args[0]
 
         val subCommand = subCommands.find {
             it.commandData.subCommandName == subCommandName || it.commandData.name == subCommandName
@@ -122,5 +116,17 @@ abstract class ColosseumNestedCommand(val plugin: ColosseumPlugin, val name: Str
 
         val subArgs = args.copyOfRange(1, args.size)
         return subCommand.onTabComplete(sender, command, "$label $subLabel", subArgs)
+    }
+    
+    override fun execute(ctx: CommandContext<CommandSender>) {
+        ctx.sender.sendInfo(plugin, "Available commands:")
+
+        subCommands.forEach { subCommand ->
+            val subCommandName = subCommand.commandData.subCommandName ?: subCommand.commandData.name
+            val description = subCommand.commandData.description
+            val message = if(description.isNotBlank()) "- $subCommandName - $description" else "- $subCommandName"
+
+            ctx.sender.sendInfo(plugin, message)
+        }
     }
 }
