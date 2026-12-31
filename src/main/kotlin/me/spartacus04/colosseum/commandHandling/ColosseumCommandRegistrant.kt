@@ -65,7 +65,7 @@ class ColosseumCommandRegistrant(private val plugin: ColosseumPlugin) {
      * Registers all commands that are compatible with the current server version.
      */
     fun register() {
-        val commandCount = commands.size + if(mainCommandName != null) 1 else 0
+        val commandCount = commands.size + subCommands.size + if(mainCommandName != null) 1 else 0
 
         commands.forEach { command ->
             if(plugin.serverVersion.isVersionAnnotationCompatible(command)) {
@@ -82,26 +82,26 @@ class ColosseumCommandRegistrant(private val plugin: ColosseumPlugin) {
         }
 
         var registeredMain = 0
+        var registeredSubCommands = 0
 
         if(mainCommandName != null) {
             val subCommandInstances = subCommands.mapNotNull { subCommand ->
                 if(plugin.serverVersion.isVersionAnnotationCompatible(subCommand)) {
-                    val subCommandInst = subCommand.constructors.first { it.parameters.size == 1 }.newInstance(plugin) as ColosseumCommand
-                    registeredCommands.add(subCommandInst)
-                    subCommandInst
+                    subCommand.constructors.first { it.parameters.size == 1 }.newInstance(plugin) as ColosseumCommand
                 } else {
                     plugin.colosseumLogger.debug("Could not register sub-command ${subCommand.simpleName} due to version incompatibility.")
                     null
                 }
             }
-            
-            val baseCommand = ColosseumBaseCommand(plugin, mainCommandName!!, listOf(registeredCommands, subCommandInstances).flatten())
+            registeredSubCommands = subCommandInstances.size
+
+            val baseCommand = ColosseumBaseCommand(plugin, mainCommandName!!, registeredCommands + subCommandInstances)
 
             plugin.getCommand(baseCommand.commandData.name)!!.setExecutor(baseCommand)
             plugin.getCommand(baseCommand.commandData.name)!!.tabCompleter = baseCommand
             registeredMain = 1
         }
 
-        plugin.colosseumLogger.debug("Registered ${registeredCommands.count() + registeredMain}/${commandCount} commands.")
+        plugin.colosseumLogger.debug("Registered ${registeredCommands.count() + registeredSubCommands + registeredMain}/${commandCount} commands.")
     }
 }
