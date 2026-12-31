@@ -8,6 +8,7 @@ import me.spartacus04.colosseum.commandHandling.ColosseumCommandRegistrant
 import me.spartacus04.colosseum.config.ConfigField
 import me.spartacus04.colosseum.i18n.ColosseumI18nManager
 import me.spartacus04.colosseum.i18n.ColosseumI18nManagerBuilder
+import me.spartacus04.colosseum.listeners.ColosseumListener
 import me.spartacus04.colosseum.logging.MessageFormatter
 import me.spartacus04.colosseum.logging.PluginLogger
 import me.spartacus04.colosseum.scheduler.ColosseumScheduler
@@ -24,6 +25,7 @@ import java.util.logging.Logger
 abstract class ColosseumPlugin : JavaPlugin() {
     private val prefix = this.description.prefix ?: this.name
     private val isDebug = this.description.version.contains("dev")
+    private val listeners: MutableList<ColosseumListener> = mutableListOf()
 
     /**
      * The scheduler for the plugin. Used to run tasks asynchronously or synchronously.
@@ -108,6 +110,55 @@ abstract class ColosseumPlugin : JavaPlugin() {
     fun registerCommands(commandsAction: ColosseumCommandRegistrant.() -> Unit) {
         commandsAction(commandRegistrant)
         commandRegistrant.register()
+    }
+
+    /**
+     * Registers listeners for the plugin. This should be called during plugin initialization.
+     *
+     * @param listeners The listeners to register.
+     */
+    fun registerListeners(vararg listeners: Class<out ColosseumListener>) {
+        val registered = listeners.fold(0) {acc, listener ->
+            return@fold try {
+                val listenerInst = listener.constructors.first { it.parameters.size == 1 }.newInstance(this) as ColosseumListener
+                listenerInst.register()
+                colosseumLogger.debug("Registered listener ${listener.simpleName}")
+                this.listeners.add(listenerInst)
+                acc + 1
+            } catch (e: Exception) {
+                colosseumLogger.error("Failed to register listener ${listener.simpleName}: ${e.message}")
+                acc
+            }
+        }
+        
+        colosseumLogger.debug("Registered $registered/${listeners.size} listeners.")
+    }
+    
+    /**
+     * Unregisters listeners for the plugin.
+     * 
+     * @param listeners The listeners to unregister.
+     */
+    fun unregisterListeners(vararg listeners: Class<out ColosseumListener>) {
+        val unregistered = listeners.fold(0) {acc, listener ->
+            return@fold try {
+                val listenerInst = this.listeners.find { it::class.java == listener }
+                if(listenerInst != null) {
+                    listenerInst.unregister()
+                    colosseumLogger.debug("Unregistered listener ${listener.simpleName}")
+                    this.listeners.remove(listenerInst)
+                    acc + 1
+                } else {
+                    colosseumLogger.warn("Listener ${listener.simpleName} not found.")
+                    acc
+                }
+            } catch (e: Exception) {
+                colosseumLogger.error("Failed to unregister listener ${listener.simpleName}: ${e.message}")
+                acc
+            }
+        }
+        
+        colosseumLogger.debug("Unregistered $unregistered/${listeners.size} listeners.")
     }
 
     /**

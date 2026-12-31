@@ -47,6 +47,18 @@ class ColosseumCommandRegistrant(private val plugin: ColosseumPlugin) {
     fun registerMainCommand(name: String) = apply {
         mainCommandName = name
     }
+    
+    /**
+     * Registers a main command with sub-commands that will serve as a parent for all other commands.
+     *
+     * @param name The name of the main command.
+     * @param subCommands The list of sub-commands to register under the main command.
+     * @return The ColosseumCommandRegistrant instance for method chaining.
+     */
+    fun registerMainCommand(name: String, subCommands: List<ColosseumCommand>) = apply {
+        mainCommandName = name
+        registeredCommands.addAll(subCommands)
+    }
 
     /**
      * Registers all commands that are compatible with the current server version.
