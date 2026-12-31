@@ -37,7 +37,7 @@ jobs:
         env:
           version: ${{ github.sha }}
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: "Colosseum-${{ github.sha }}.jar"
           path: ./build/libs/Colosseum-${{ github.sha }}.jar
