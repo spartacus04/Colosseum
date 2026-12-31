@@ -8,7 +8,7 @@ import me.spartacus04.colosseum.commandHandling.ColosseumCommandRegistrant
 import me.spartacus04.colosseum.config.ConfigField
 import me.spartacus04.colosseum.i18n.ColosseumI18nManager
 import me.spartacus04.colosseum.i18n.ColosseumI18nManagerBuilder
-import me.spartacus04.colosseum.listeners.ColosseumListener
+import me.spartacus04.colosseum.listeners.InterfaceColosseumListener
 import me.spartacus04.colosseum.logging.MessageFormatter
 import me.spartacus04.colosseum.logging.PluginLogger
 import me.spartacus04.colosseum.scheduler.ColosseumScheduler
@@ -25,7 +25,7 @@ import java.util.logging.Logger
 abstract class ColosseumPlugin : JavaPlugin() {
     private val prefix = this.description.prefix ?: this.name
     private val isDebug = this.description.version.contains("dev")
-    private val listeners: MutableList<ColosseumListener> = mutableListOf()
+    private val listeners: MutableList<InterfaceColosseumListener> = mutableListOf()
 
     /**
      * The scheduler for the plugin. Used to run tasks asynchronously or synchronously.
@@ -113,14 +113,14 @@ abstract class ColosseumPlugin : JavaPlugin() {
     }
 
     /**
-     * Registers listeners for the plugin. This should be called during plugin initialization.
+     * Registers Bukkit and packet listeners for the plugin. This should be called during plugin initialization.
      *
-     * @param listeners The listeners to register.
+     * @param listeners The listener classes to register.
      */
-    fun registerListeners(vararg listeners: Class<out ColosseumListener>) {
+    fun registerListeners(vararg listeners: Class<out InterfaceColosseumListener>) {
         val registered = listeners.fold(0) {acc, listener ->
             return@fold try {
-                val listenerInst = listener.constructors.first { it.parameters.size == 1 }.newInstance(this) as ColosseumListener
+                val listenerInst = listener.constructors.first { it.parameters.size == 1 }.newInstance(this) as InterfaceColosseumListener
                 listenerInst.register()
                 colosseumLogger.debug("Registered listener ${listener.simpleName}")
                 this.listeners.add(listenerInst)
@@ -135,11 +135,11 @@ abstract class ColosseumPlugin : JavaPlugin() {
     }
     
     /**
-     * Unregisters listeners for the plugin.
+     * Unregisters Bukkit and packet listeners for the plugin.
      * 
-     * @param listeners The listeners to unregister.
+     * @param listeners The listener classes to unregister.
      */
-    fun unregisterListeners(vararg listeners: Class<out ColosseumListener>) {
+    fun unregisterListeners(vararg listeners: Class<out InterfaceColosseumListener>) {
         val unregistered = listeners.fold(0) {acc, listener ->
             return@fold try {
                 val listenerInst = this.listeners.find { it::class.java == listener }
