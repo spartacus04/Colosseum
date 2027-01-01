@@ -60,6 +60,12 @@ tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach 
     }
 }
 
+tasks.jar {
+    manifest {
+        attributes["Main-Class"] = "me.spartacus04.colosseum.utils.main.LibraryMain"
+    }
+}
+
 // publish
 
 dokka {
