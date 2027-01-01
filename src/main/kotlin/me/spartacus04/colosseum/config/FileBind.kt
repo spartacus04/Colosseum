@@ -13,7 +13,7 @@ open class FileBind(@Transient private val filePath: String, @Transient private 
     /**
      * Reads the file and binds it to the class.
      */
-    fun read() {
+    open fun read() {
         if(!plugin.dataFolder.exists()) plugin.dataFolder.mkdirs()
 
         val file = plugin.dataFolder.resolve(filePath)
@@ -53,7 +53,7 @@ open class FileBind(@Transient private val filePath: String, @Transient private 
     /**
      * Saves the class to the file.
      */
-    fun save() {
+    open fun save() {
         var text = plugin.gson.toJson(this)
 
         clazz.declaredFields.forEach { field ->
