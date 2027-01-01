@@ -114,6 +114,7 @@ class ColosseumI18nManager internal constructor(
      * @param commandSender The entity that executed the command.
      * @return The appropriate locale for the command sender.
      */
+    @Suppress("DEPRECATION")
     fun getLocale(commandSender: CommandSender) = if(commandSender is Player) {
         if(forcedLanguage?.let { hasLanguage(it) } == true) {
             forcedLanguage!!

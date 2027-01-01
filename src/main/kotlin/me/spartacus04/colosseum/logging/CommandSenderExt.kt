@@ -52,6 +52,7 @@ fun CommandSender.sendError(plugin: ColosseumPlugin, message: String) {
  * @param messageColor The color of the message.
  * @param message The message to send.
  */
+@Suppress("DEPRECATION")
 fun CommandSender.sendCustom(plugin: ColosseumPlugin, prefixColor: ChatColor, messageColor: ChatColor, message: String) {
     this.sendMessage(plugin.messageFormatter.custom(prefixColor, messageColor, message))
 }

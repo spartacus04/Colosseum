@@ -1,5 +1,9 @@
 package me.spartacus04.colosseum.utils.version
 
+import me.spartacus04.colosseum.utils.version.annotations.ExceptSpigot
+import me.spartacus04.colosseum.utils.version.annotations.OnlySpigot
+import me.spartacus04.colosseum.utils.version.annotations.VersionCompatibilityMin
+import me.spartacus04.colosseum.utils.version.annotations.VersionCompatibilityRange
 import org.bukkit.Bukkit
 import org.bukkit.plugin.Plugin
 
@@ -57,6 +61,18 @@ class MinecraftServerVersion(plugin: Plugin) : SemVersion(plugin.server.bukkitVe
 
         if (annotationMin != null) {
             return this >= annotationMin.since
+        }
+        
+        val annotationExceptSpigot = clazz.getAnnotation(ExceptSpigot::class.java)
+
+        if (annotationExceptSpigot != null) {
+            return !isSpigot
+        }
+        
+        val annotationOnlySpigot = clazz.getAnnotation(OnlySpigot::class.java)
+        
+        if (annotationOnlySpigot != null) {
+            return isSpigot
         }
 
         return true

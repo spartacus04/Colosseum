@@ -13,8 +13,8 @@ import org.bukkit.command.CommandSender
  * @param placeholders The placeholders to replace in the message.
  */
 fun CommandSender.sendI18nInfo(plugin: ColosseumPlugin, key: String, vararg placeholders: Pair<String, String>) {
-    val message = plugin.i18nManager?.get(this, key, *placeholders)
-        ?: throw IllegalArgumentException("Missing translation for key '$key' in locale '${plugin.i18nManager?.getLocale(this)}'")
+    val message = plugin.i18nManager.get(this, key, *placeholders)
+        ?: throw IllegalArgumentException("Missing translation for key '$key' in locale '${plugin.i18nManager.getLocale(this)}'")
 
     this.sendMessage(plugin.messageFormatter.info(
         message
@@ -29,8 +29,8 @@ fun CommandSender.sendI18nInfo(plugin: ColosseumPlugin, key: String, vararg plac
  * @param placeholders The placeholders to replace in the message.
  */
 fun CommandSender.sendI18nConfirm(plugin: ColosseumPlugin, key: String, vararg placeholders: Pair<String, String>) {
-    val message = plugin.i18nManager?.get(this, key, *placeholders)
-        ?: throw IllegalArgumentException("Missing translation for key '$key' in locale '${plugin.i18nManager?.getLocale(this)}'")
+    val message = plugin.i18nManager.get(this, key, *placeholders)
+        ?: throw IllegalArgumentException("Missing translation for key '$key' in locale '${plugin.i18nManager.getLocale(this)}'")
 
     this.sendMessage(plugin.messageFormatter.confirm(
         message
@@ -45,8 +45,8 @@ fun CommandSender.sendI18nConfirm(plugin: ColosseumPlugin, key: String, vararg p
  * @param placeholders The placeholders to replace in the message.
  */
 fun CommandSender.sendI18nWarn(plugin: ColosseumPlugin, key: String, vararg placeholders: Pair<String, String>) {
-    val message = plugin.i18nManager?.get(this, key, *placeholders)
-        ?: throw IllegalArgumentException("Missing translation for key '$key' in locale '${plugin.i18nManager?.getLocale(this)}'")
+    val message = plugin.i18nManager.get(this, key, *placeholders)
+        ?: throw IllegalArgumentException("Missing translation for key '$key' in locale '${plugin.i18nManager.getLocale(this)}'")
 
     this.sendMessage(plugin.messageFormatter.warn(
         message
@@ -61,8 +61,8 @@ fun CommandSender.sendI18nWarn(plugin: ColosseumPlugin, key: String, vararg plac
  * @param placeholders The placeholders to replace in the message.
  */
 fun CommandSender.sendI18nError(plugin: ColosseumPlugin, key: String, vararg placeholders: Pair<String, String>) {
-    val message = plugin.i18nManager?.get(this, key, *placeholders)
-        ?: throw IllegalArgumentException("Missing translation for key '$key' in locale '${plugin.i18nManager?.getLocale(this)}'")
+    val message = plugin.i18nManager.get(this, key, *placeholders)
+        ?: throw IllegalArgumentException("Missing translation for key '$key' in locale '${plugin.i18nManager.getLocale(this)}'")
 
     this.sendMessage(plugin.messageFormatter.error(
         message
@@ -78,9 +78,10 @@ fun CommandSender.sendI18nError(plugin: ColosseumPlugin, key: String, vararg pla
  * @param key The key for the message in the i18n files.
  * @param placeholders The placeholders to replace in the message.
  */
+@Suppress("DEPRECATION")
 fun CommandSender.sendI18nCustom(plugin: ColosseumPlugin, prefixColor: ChatColor, messageColor: ChatColor, key: String, vararg placeholders: Pair<String, String>) {
-    val message = plugin.i18nManager?.get(this, key, *placeholders)
-        ?: throw IllegalArgumentException("Missing translation for key '$key' in locale '${plugin.i18nManager?.getLocale(this)}'")
+    val message = plugin.i18nManager.get(this, key, *placeholders)
+        ?: throw IllegalArgumentException("Missing translation for key '$key' in locale '${plugin.i18nManager.getLocale(this)}'")
 
     this.sendMessage(plugin.messageFormatter.custom(
         prefixColor,
@@ -169,6 +170,7 @@ fun CommandSender.trySendI18nError(plugin: ColosseumPlugin, key: String
  * @param alt The alternative message to send if the translation is missing.
  * @param placeholders The placeholders to replace in the message.
  */
+@Suppress("DEPRECATION")
 fun CommandSender.trySendI18nCustom(plugin: ColosseumPlugin, prefixColor: ChatColor, messageColor: ChatColor, key: String, alt: String, vararg placeholders: Pair<String, String>) {
     try {
         sendI18nCustom(plugin, prefixColor, messageColor, key, *placeholders)

@@ -23,7 +23,7 @@ open class FoliaScheduler(private val plugin: Plugin) : TaskScheduler() {
 
     override fun isRegionThread(location: Location) = Bukkit.getServer().isOwnedByCurrentRegion(location)
 
-    override fun runTask(runnable: Runnable) = FoliaScheduledTask(globalRegionScheduler.run(plugin, { runnable.run() }))
+    override fun runTask(runnable: Runnable) = FoliaScheduledTask(globalRegionScheduler.run(plugin) { runnable.run() })
 
     override fun runTaskLater(runnable: Runnable, delay: Long): FoliaScheduledTask {
         if (delay <= 0) {

@@ -74,10 +74,10 @@ open class Gui private constructor(
      */
     fun canScroll(inventoryId: Int, scrollAmount: Int): Boolean {
         val virtualInvData = virtualInventories[inventoryId] ?: return false
-        val scrollWindow = virtualInvScrollingWindow(inventoryId)!!
+        (val first, val second) = virtualInvScrollingWindow(inventoryId)!!
 
-        return !(scrollAmount > 0 && scrollWindow.second >= virtualInvData.inventory.size - 1) &&
-                !(scrollAmount < 0 && scrollWindow.first <= 0)
+        return !(scrollAmount > 0 && second >= virtualInvData.inventory.size - 1) &&
+                !(scrollAmount < 0 && first <= 0)
     }
 
     /**
@@ -119,6 +119,7 @@ open class Gui private constructor(
     /**
      * The inventory object representing the GUI. This is the actual Bukkit inventory that is opened for the player and contains the items displayed in the GUI. The inventory is created based on the specified size and title, and it is populated with items from the structure of AbstractItemProviders when the GUI is initialized. The inventory is also updated whenever providers are refreshed or when virtual inventories are scrolled.
      */
+    @Suppress("DEPRECATION")
     val inventory = if(title != null) {
         Bukkit.createInventory(null, size * 9, title)
     } else {
@@ -429,7 +430,7 @@ open class Gui private constructor(
                 arrayOfNulls<AbstractItemProvider>(9)
             }
 
-            for((y, element) in structure.withIndex()) {
+            for([y, element] in structure.withIndex()) {
                 for(x in 0 .. 8) {
                     val char = element[x]
 
@@ -452,7 +453,7 @@ open class Gui private constructor(
             }
 
             for(x in 0 .. 8) {
-                for((y, element) in structure.withIndex()) {
+                for([y, element] in structure.withIndex()) {
                     val char = element[x]
 
                     if(inventoryBindings.contains(char) && inventoryBindings[char]!!.directionMarker == DirectionMarker.VERTICAL) {

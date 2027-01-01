@@ -12,6 +12,7 @@ import me.spartacus04.colosseum.listeners.InterfaceColosseumListener
 import me.spartacus04.colosseum.logging.MessageFormatter
 import me.spartacus04.colosseum.logging.PluginLogger
 import me.spartacus04.colosseum.scheduler.ColosseumScheduler
+import me.spartacus04.colosseum.utils.main.PluginMain
 import me.spartacus04.colosseum.utils.version.MinecraftServerVersion
 import org.bukkit.plugin.java.JavaPlugin
 import java.io.BufferedReader
@@ -194,4 +195,6 @@ abstract class ColosseumPlugin : JavaPlugin() {
      * Custom settings for building GSON
      */
     open val gsonBuilder : GsonBuilder.() -> Unit = {} 
+    
+    private val mainClass = PluginMain::class.java
 }

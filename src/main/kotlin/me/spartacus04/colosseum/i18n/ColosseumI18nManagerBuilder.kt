@@ -47,8 +47,8 @@ class ColosseumI18nManagerBuilder(private val plugin: ColosseumPlugin) {
      */
     fun loadInternalLanguages(vararg languages: String) = apply {
         languages.forEach {
-            val lang = parseLanguageFromJar("$it.json", it)
-            staticLanguages[lang.first] = lang.second
+            (val first, val second) = parseLanguageFromJar("$it.json", it)
+            staticLanguages[first] = second
         }
     }
 

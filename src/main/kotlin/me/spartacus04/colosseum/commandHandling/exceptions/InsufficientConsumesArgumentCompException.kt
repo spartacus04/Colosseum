@@ -9,5 +9,6 @@ import org.bukkit.ChatColor
  * @property expected The number of arguments expected to be consumed.
  * @property at The location in the command where the error occurred.
  */
+@Suppress("DEPRECATION")
 class InsufficientConsumesArgumentCompException(val got: Int, val expected: Int, val at: String)
     : Exception("${ChatColor.RED}Error: Expected at least ${ChatColor.YELLOW}'$expected'${ChatColor.RED} arguments at ${ChatColor.YELLOW}'$at'${ChatColor.RED}, got '${ChatColor.YELLOW}$got'${ChatColor.RED}.")

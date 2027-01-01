@@ -1,4 +1,4 @@
-package me.spartacus04.colosseum.utils.version
+package me.spartacus04.colosseum.utils.version.annotations
 
 /**
  * Annotation to mark classes that are compatible with specific Minecraft server versions.

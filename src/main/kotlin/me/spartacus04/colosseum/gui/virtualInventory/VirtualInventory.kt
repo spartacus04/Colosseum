@@ -51,8 +51,8 @@ abstract class VirtualInventory(val size: Int, val itemStacks: Array<ItemStack?>
 
         itemStacks[slot] = stack
 
-        registeredGuis.forEach {
-            it.first.refreshVirtualInventorySlot(it.second, slot)
+        registeredGuis.forEach { (val first, val second) ->
+            first.refreshVirtualInventorySlot(second, slot)
         }
     }
 
@@ -60,7 +60,7 @@ abstract class VirtualInventory(val size: Int, val itemStacks: Array<ItemStack?>
      * Refreshes all registered GUIs that are associated with this virtual inventory, prompting them to update their display to reflect the current state of the inventory. This method can be called after making multiple changes to the inventory to ensure that all GUIs are updated at once, rather than refreshing each GUI individually for every change. It iterates through all registered GUIs and calls their refreshVirtualInventory method with the corresponding inventoryId, allowing them to update their display based on the latest state of the virtual inventory.
      */
     fun refreshAll() {
-        registeredGuis.forEach { (gui, inventoryId) ->
+        registeredGuis.forEach { [gui, inventoryId] ->
             gui.refreshVirtualInventory(inventoryId)
         }
     }
@@ -108,10 +108,10 @@ abstract class VirtualInventory(val size: Int, val itemStacks: Array<ItemStack?>
 
         clickEvent.plugin.scheduler.runTaskLater({
             if (!clickEvent.isCancelled) {
-                clickEvent.slotChanges.forEach {
+                clickEvent.slotChanges.forEach { (val physicalSlot, val virtualSlot) ->
                     setItem(
-                        it.virtualSlot,
-                        clickEvent.gui.inventory.getItem(it.physicalSlot)
+                        virtualSlot,
+                        clickEvent.gui.inventory.getItem(physicalSlot)
                     )
                 }
             }

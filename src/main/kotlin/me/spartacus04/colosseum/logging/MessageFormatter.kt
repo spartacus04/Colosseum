@@ -50,6 +50,7 @@ class MessageFormatter(private val prefix: String) {
      * @param messageColor The color of the message.
      * @param message The message.
      */
+    @Suppress("DEPRECATION")
     fun custom(prefixColor: ChatColor, messageColor: ChatColor, message: String) = "[$prefixColor$prefix§r] $messageColor$message"
 
     /**
