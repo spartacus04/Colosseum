@@ -24,7 +24,7 @@ import java.util.logging.Logger
 @Suppress("DEPRECATION")
 abstract class ColosseumPlugin : JavaPlugin() {
     private val prefix = this.description.prefix ?: this.name
-    private val isDebug = this.description.version.contains("dev")
+    val isDebug by lazy { debugCheck() }
     private val listeners: MutableList<InterfaceColosseumListener> = mutableListOf()
 
     /**
@@ -52,8 +52,25 @@ abstract class ColosseumPlugin : JavaPlugin() {
      */
     val commandRegistrant = ColosseumCommandRegistrant(this)
 
-    var i18nManager: ColosseumI18nManager? = null
-        private set
+    /**
+     * The i18n manager for the plugin. Used to manage internationalization and localization.
+     */
+    val i18nManager: ColosseumI18nManager by lazy {
+        i18n?.build() ?: throw IllegalStateException("No i18n manager configured")
+    }
+
+    /**
+     * The i18n manager builder for the plugin. Used to configure the i18n manager.
+     * Override this property to provide a custom i18n manager builder.
+     * If not provided, no i18n manager will be available and calling `i18nManager` will throw an exception.
+     */
+    open val i18n: ColosseumI18nManagerBuilder? = null
+
+    /**
+     * Checks if the plugin is running in debug mode. This is determined by the plugin version containing "dev".
+     * Override this property to change the debug check behaviour.
+     */
+    open val debugCheck: () -> Boolean = { this.description.version.contains("dev") }
 
     /**
      * The logger for the plugin.
@@ -89,18 +106,14 @@ abstract class ColosseumPlugin : JavaPlugin() {
     }
 
     /**
-     * Builds the i18n manager for the plugin. If the i18n manager is already built, it returns the existing instance.
-     * This should be called during plugin initialization.
+     * Builds the i18n manager for the plugin.
      *
      * @param builderAction The action to configure the i18n manager builder.
      * @return The i18n manager.
      */
-    fun buildI18nManager(builderAction: ColosseumI18nManagerBuilder.() -> Unit) = if(i18nManager != null) {
-        i18nManager
-    } else {
-        i18nManager = ColosseumI18nManagerBuilder(this).apply(builderAction).build()
-        i18nManager
-    }
+    fun i18nBuilder(builderAction: ColosseumI18nManagerBuilder.() -> Unit) =
+        ColosseumI18nManagerBuilder(this).apply(builderAction)
+
 
     /**
      * Registers commands for the plugin. This should be called during plugin initialization.
