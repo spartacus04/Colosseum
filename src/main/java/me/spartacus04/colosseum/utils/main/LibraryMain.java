@@ -5,7 +5,7 @@ import javax.swing.JOptionPane;
 
 public class LibraryMain {
     private static final String MESSAGE =
-        "This is a Minecraft library, not an executable :).\n" +
+        "This is a library, not an executable :).\n" +
         "If you want to use it, please see the documentation on how to include it in your project.";
 
     public static void main(String[] args) {
